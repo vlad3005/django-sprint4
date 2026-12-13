@@ -85,8 +85,8 @@ def show_post(request, post, form):
     })
 
 
-def post_detail(request, id):
-    return show_post(request, visible_post(request, id), CommentForm())
+def post_detail(request, post_id):
+    return show_post(request, visible_post(request, post_id), CommentForm())
 
 
 @login_required
@@ -107,7 +107,7 @@ def create_post(request):
 def edit_post(request, post_id):
     post = get_object_or_404(Post, pk=post_id)
     if post.author_id != request.user.pk:
-        return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', post_id=post_id)
     form = PostForm(
         request.POST if request.method == 'POST' else None,
         request.FILES if request.method == 'POST' else None,
@@ -115,7 +115,7 @@ def edit_post(request, post_id):
     )
     if form.is_valid():
         form.save()
-        return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', post_id=post_id)
     return render(request, 'blog/create.html', {'form': form})
 
 
@@ -123,7 +123,7 @@ def edit_post(request, post_id):
 def delete_post(request, post_id):
     post = get_object_or_404(post_records(), pk=post_id)
     if post.author_id != request.user.pk:
-        return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', post_id=post_id)
     if request.method == 'POST':
         post.delete()
         return redirect('blog:profile', username=request.user.username)
@@ -142,7 +142,7 @@ def add_comment(request, post_id):
         comment.post = post
         comment.author = request.user
         comment.save()
-        return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', post_id=post_id)
     return show_post(request, post, form)
 
 
@@ -151,12 +151,12 @@ def edit_comment(request, post_id, comment_id):
     post = visible_post(request, post_id)
     comment = get_object_or_404(Comment, pk=comment_id, post=post)
     if comment.author_id != request.user.pk:
-        return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', post_id=post_id)
     data = request.POST if request.method == 'POST' else None
     form = CommentForm(data, instance=comment)
     if form.is_valid():
         form.save()
-        return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', post_id=post_id)
     return render(request, 'blog/comment.html', {
         'form': form,
         'comment': comment,
@@ -168,8 +168,8 @@ def delete_comment(request, post_id, comment_id):
     post = visible_post(request, post_id)
     comment = get_object_or_404(Comment, pk=comment_id, post=post)
     if comment.author_id != request.user.pk:
-        return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', post_id=post_id)
     if request.method == 'POST':
         comment.delete()
-        return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', post_id=post_id)
     return render(request, 'blog/comment.html', {'comment': comment})
